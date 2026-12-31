@@ -12,6 +12,9 @@ import { formatDay, plural, shortRupiah } from "@/lib/format";
 import { kindLabel, PILLAR_SPECS } from "@/lib/vault/pillars";
 import { isAsset, isLetter, PILLARS, type AssetEntry, type Entry, type LetterEntry, type Medical } from "@/lib/vault/types";
 
+/** Midnight where the owner wrote it. A few hours are added, so that an heir one time zone to the west doesn't read the day before. */
+const openingDay = (date: string): string => formatDay(Date.parse(date) + 3 * 3_600_000);
+
 export interface Opened {
   owner: string;
   entries: Entry[];
@@ -60,7 +63,7 @@ export function OpenedVault({ opened }: { opened: Opened }) {
           <h2 id="letters-title" className="text-lg font-semibold tracking-[-0.02em]">Letters</h2>
           <ul className="mt-2 divide-y">
             {letters.map((entry) => <li key={entry.id} className="flex items-center justify-between gap-4 py-3.5"><span><span className="block text-[15px] font-semibold">{entry.content.title}</span><span className="block text-[13px] text-muted">For {entry.content.recipient}</span></span><Button size="sm" onClick={() => setLetter(entry)}>Open</Button></li>)}
-            {sealed.map((one) => <li key={one.id} className="flex items-center gap-3 py-3.5 text-[15px] text-muted"><Hourglass className="size-5 shrink-0 text-indigo-ink" strokeWidth={1.75} aria-hidden="true" />A sealed letter. It opens on {formatDay(one.unlockDate)}. Come back with the same two shares then.</li>)}
+            {sealed.map((one) => <li key={one.id} className="flex items-center gap-3 py-3.5 text-[15px] text-muted"><Hourglass className="size-5 shrink-0 text-indigo-ink" strokeWidth={1.75} aria-hidden="true" />A sealed letter. It opens on {openingDay(one.unlockDate)}. Come back with the same two shares then.</li>)}
           </ul>
         </section>
       ) : null}

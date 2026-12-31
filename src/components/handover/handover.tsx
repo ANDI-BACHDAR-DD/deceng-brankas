@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Passphrase, Problem } from "@/components/ui/field";
 import { Panel } from "@/components/ui/panel";
 import { useAction } from "@/hooks/use-action";
+import { useNow } from "@/hooks/use-now";
 import { formatDay } from "@/lib/format";
 import { DEMO_PASSPHRASE } from "@/lib/demo/content";
+import { beatAt } from "@/lib/vault/heartbeat";
 import type { Settings } from "@/lib/vault/types";
 import { useVault } from "@/stores/vault";
 import { Heartbeat } from "./heartbeat";
@@ -52,9 +54,11 @@ function Replace({ released }: { released: boolean }) {
 export function Handover() {
   const { record, heirs, entries, fingerprint, makeShares, mode } = useVault();
   const { busy, error, run } = useAction();
+  const now = useNow();
   if (!record) return null;
   const made = record.profile.shares_made_at;
   const released = record.profile.share_released_at;
+  const fired = beatAt(record.heartbeat, now).status === "TRIGGERED";
   const codes = (entries.find((entry) => entry.category === "SETTINGS")?.content as Settings | undefined)?.shares ?? [];
   const keeper = heirs.find((heir) => heir.shareIndex === 2);
   const informed = heirs.filter((heir) => heir.shareIndex === 3).map((heir) => heir.name.split(" ")[0]).join(" and ");
@@ -70,7 +74,7 @@ export function Handover() {
           <Replace released />
         </div>
       ) : null}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-6">
+      <div className="grid grid-cols-1 items-start gap-5 min-[1180px]:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-6">
         <div className="space-y-5 lg:space-y-6">
           <section aria-label="Shares" className="glass rounded-3xl p-6">
             {made && codes.length === 2 ? (
@@ -78,7 +82,7 @@ export function Handover() {
                 <ul className="divide-y">
                   <Piece index={1} title="Share 1 is yours" text="On paper, in a safe or a fireproof folder at home."><ShareCard index={1} code={codes[0]!} keeper={record.profile.full_name ?? "the owner"} /></Piece>
                   <Piece index={2} title={keeper ? `Share 2 is with ${keeper.name}` : "Share 2 is for somebody you trust"} text={keeper ? "Safe to send, because it opens nothing alone." : "Add that person below, and the message is written for you."}><ShareCard index={2} code={codes[1]!} keeper={keeper?.name ?? "somebody the owner trusts"} heir={keeper} /></Piece>
-                  <Piece index={3} title="Share 3 waits on the server" text={`Locked away until you miss your check-ins. ${informed ? `${informed} should know about it.` : "Then it goes to whoever holds another share."}`} />
+                  <Piece index={3} title={fired ? "Share 3 is out" : "Share 3 waits on the server"} text={fired ? "Your heirs can fetch it on the page for heirs. Checking in closes that door again." : `Locked away until you miss your check-ins. ${informed ? `${informed} should know about it.` : "Then it goes to whoever holds another share."}`} />
                 </ul>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-[13px] text-muted">
                   <span>Fingerprint <span className="ml-1 font-mono text-ink">{fingerprint}</span></span>
