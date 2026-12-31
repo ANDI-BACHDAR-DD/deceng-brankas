@@ -1,0 +1,10 @@
+import { random } from "./bytes";
+
+/** 256 short, everyday Indonesian words, so that one random byte picks one word: 8 bits each, 48 for six. */
+const WORDS =
+  "abadi abu adat agung air ajak akar aksara alam alas alir alun aman ambar anak anggur angin angkat antar api arah arang arus asah asam asap asli atap awan awal ayam ayun badak bagus bahasa baju bakau balai balok bambu bangku bangun batik batu bawang bayam bebek bekal belah beras beruang besi biji bintang biru bola buah bubur bukit buku bulan bulu bumi bunga burung busur cabai cahaya candi cangkir cat cemara cengkeh ceria cerita cincin coklat cuaca dahan damai danau dapur daun delima desa dinding dingin dokar duduk duku durian ekor elang emas embun empat fajar gajah gamelan garam garis gelas gendang gerbang gitar goyang gula gunung guru halaman halus hangat harum hati hijau hujan hutan ibu ikan indah intan jagung jahe jalan jamu janur jati jembatan jeruk jernih jingga kabut kaca kain kaki kakap kamar kancil kapal kapas karang kasur kawan kayu kebun kelapa keling kemuning kenari kendi keris kertas ketan kicau kijang kilau kopi kota kuda kue kunci kuning kursi labu ladang lagu lampu langit laut layang lebah lembah lentera lereng lima lontar lumbung madu mahoni makan malam mangga manis marmer matahari mawar melati merah merak merpati meja musim nada naga nanas nasi nelayan nenas nyala ombak padi pagar pagi pahat pala panah pandan pantai papan pasar pasir payung pelangi perahu perak permata pinang pintu piring pohon puisi pulau pundak putih rakit ranting rawa rebana rembulan rempah rendang roda rotan ruang rumah rumput rusa sabar sagu salak salju sambal sampan santai sapi sari sawah sawo sayur sejuk selasih selendang semut senja senyum sepeda serai serunai silat singkong soto subuh sungai surya taman tanah tangga tari tebing tebu teduh teh telaga teluk tembaga tenun teratai terang tikar tiram topi tujuh tunas udara ukir ungu utara wangi warna waru wayang".split(" ");
+export const WORD_LIST: readonly string[] = [...new Set(WORDS)].slice(0, 256);
+
+export function suggestPassphrase(count = 6): string {
+  return [...random(count)].map((byte) => WORD_LIST[byte]!).join(" ");
+}
